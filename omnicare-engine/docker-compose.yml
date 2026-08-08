@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  omnicare-api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      - AWS_REGION=us-east-1
+      - MISTRAL_API_KEY=${MISTRAL_API_KEY}
+      - BEDROCK_GUARDRAIL_ID=${BEDROCK_GUARDRAIL_ID}
+      - OPENSEARCH_HOST=${OPENSEARCH_HOST}
+      - LLAMA_HOST=http://llama-service:11434/api/generate
+    depends_on:
+      - llama-service
+
+  llama-service:
+    image: ollama/ollama:latest
+    ports:
+      - "11434:11434"
