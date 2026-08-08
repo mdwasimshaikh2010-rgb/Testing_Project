@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-prediction-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ai-prediction-api
+  template:
+    metadata:
+      labels:
+        app: ai-prediction-api
+    spec:
+      containers:
+      - name: api
+        image: AWS_ACCOUNT_ID.dkr.ecr.REGION.amazonaws.com/ai-prediction-api:IMAGE_TAG
+        ports:
+        - containerPort: 8000
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-prediction-api
+spec:
+  selector:
+    app: ai-prediction-api
+  ports:
+  - port: 80
+    targetPort: 8000
+  type: ClusterIP

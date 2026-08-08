@@ -1,0 +1,25 @@
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - REGION-docker.pkg.dev/$PROJECT_ID/demo/document-ai:$SHORT_SHA
+      - .
+
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - REGION-docker.pkg.dev/$PROJECT_ID/demo/document-ai:$SHORT_SHA
+
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - document-ai-stage
+      - --image=REGION-docker.pkg.dev/$PROJECT_ID/demo/document-ai:$SHORT_SHA
+      - --region=us-central1
+      - --platform=managed
+
+images:
+  - REGION-docker.pkg.dev/$PROJECT_ID/demo/document-ai:$SHORT_SHA
